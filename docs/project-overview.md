@@ -22,4 +22,5 @@ Design and implement an end-to-end automated DevOps pipeline for QuickMart.
 
 ## Deployment Environment
 
-To be configured during the DevOps implementation phases.
+Application deployment will use Docker containers.
+
