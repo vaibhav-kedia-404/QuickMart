@@ -1,117 +1,84 @@
+
 const express = require("express");
 const mongoose = require("mongoose");
-const User = require("./models/users"); // Import User model
+const path = require("path");
+
 const app = express();
 const PORT = process.env.PORT || 5003;
 
-// Middleware
-app.use(express.json()); // for parsing JSON from frontend
+// Validate environment configuration
+if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {
+    console.error("Required environment variables are missing");
+    process.exit(1);
+}
 
-// Add CORS middleware
-app.use((req, res, next) => {
-    res.header("Access-Control-Allow-Origin", "*");
-    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
-    
-    // Handle preflight requests
-    if (req.method === 'OPTIONS') {
-        return res.status(200).end();
-    }
-    
-    next();
-});
+app.use(express.json());
 
-// MongoDB Connection
-mongoose.connect("mongodb://localhost:27017/ecommerceDB", {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log("MongoDB connected"))
-.catch((err) => console.log("MongoDB error", err));
-
-// Routes
+// Serve authentication APIs
 const userRoutes = require("./routes/userRoutes");
 app.use("/api/users", userRoutes);
+const productRoutes = require("./routes/productRoutes");
+app.use("/api/products", productRoutes);
 
-// Home route
-app.get('/', (req, res) => {
-  res.send('🚀 QuickMart backend is running!');
-});
+// Health check
+app.get("/health", (req, res) => {
+    const connected = mongoose.connection.readyState === 1;
 
-// Add test login route that doesn't depend on MongoDB
-app.post('/test-login', (req, res) => {
-    const { email, password, role } = req.body;
-    console.log("Test login attempt:", email);
-    
-    // Always succeed for testing
-    return res.status(200).json({ 
-        message: 'Login successful (test mode)', 
-        role: role || 'Customer',
-        user: {
-            email: email,
-            name: email.split('@')[0]
-        }
+    res.status(connected ? 200 : 503).json({
+        status: connected ? "healthy" : "unhealthy",
+        database: connected ? "connected" : "disconnected"
     });
 });
 
-// Auth routes
-app.post('/signup', async (req, res) => {
-    const { name, email, password, role } = req.body;
+// Serve the frontend without exposing backend files
+const frontendPath = path.join(__dirname, "..");
 
-    try {
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {
-            return res.status(409).json({ error: 'Email already registered' });
-        }
-
-        const newUser = new User({ name, email, password, role });
-        await newUser.save();
-        res.status(200).json({ message: 'User registered successfully' });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Registration failed' });
-    }
+app.get("/", (req, res) => {
+    res.sendFile(path.join(frontendPath, "home.html"));
 });
 
-app.post('/login', async (req, res) => {
-    const { email, password, role } = req.body;
+app.use("/css", express.static(path.join(frontendPath, "css")));
+app.use("/images", express.static(path.join(frontendPath, "images")));
+app.use("/img", express.static(path.join(frontendPath, "img")));
+app.get("/:page", (req, res, next) => {
+    const page = req.params.page;
 
-    try {
-        let user = await User.findOne({ email });
+    if (!/^[a-zA-Z0-9 _&.,()-]+\.html$/.test(page)) {
+        return next();
+    }
 
-        // Allow test login if database is empty or user doesn't exist
-        if (!user) {
-            // For development/testing - allow any login
-            console.log("Test login for:", email);
-            return res.status(200).json({ 
-                message: 'Login successful (test mode)', 
-                role: role || 'Customer',
-                user: {
-                    email: email,
-                    name: email.split('@')[0]
-                }
-            });
-        }
+    res.sendFile(path.join(frontendPath, page));
+});
 
-        if (user.password !== password) {
-            return res.status(401).json({ error: 'Invalid email or password' });
-        }
+// Error handling
+app.use((req, res) => {
+    res.status(404).json({
+        error: "Resource not found"
+    });
+});
 
-        res.status(200).json({ 
-            message: 'Login successful', 
-            role: user.role || 'Customer',
-            user: {
-                email: user.email,
-                name: user.name
-            }
+app.use((err, req, res, next) => {
+    console.error(err.message);
+
+    const status = err.status || 500;
+
+    res.status(status).json({
+        error: status === 500
+            ? "Internal server error"
+            : "Invalid request or resource unavailable"
+    });
+});
+
+// Connect database before starting server
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => {
+        console.log("MongoDB connected");
+
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server running on http://localhost:${PORT}`);
         });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Login failed' });
-    }
-});
-
-// Start server
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-});
+    })
+    .catch((err) => {
+        console.error("MongoDB connection failed:", err.message);
+        process.exit(1);
+    });

@@ -67,68 +67,68 @@
         </form>
     </div>
 
-    <script>
-        const form = document.getElementById('loginForm');
-        const loginButton = form.querySelector('button');
-        const errorMessage = document.getElementById('errorMessage');
+    
+<script>
+    const form = document.getElementById("loginForm");
+    const loginButton = form.querySelector("button");
+    const errorMessage = document.getElementById("errorMessage");
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            // Clear previous error messages
-            errorMessage.textContent = '';
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
 
-            const formData = new FormData(form);
-            const role = formData.get('role');
-            const email = formData.get('email');
-            const password = formData.get('password');
+        errorMessage.textContent = "";
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
 
-            try {
-                const response = await fetch('http://localhost:5003/test-login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password, role })
-                });
+        const formData = new FormData(form);
 
-                const result = await response.json();
+        const email = formData.get("email");
+        const password = formData.get("password");
+        const role = formData.get("role");
 
-                if (response.ok) {
-                    loginButton.style.display = "none";
+        try {
+            const response = await fetch("/api/users/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email,
+                    password,
+                    role
+                })
+            });
 
-                    const msg = document.createElement("p");
-                    msg.textContent = "Login successful! Redirecting...";
-                    msg.style.textAlign = "center";
-                    msg.style.color = "green";
-                    form.appendChild(msg);
+            const result = await response.json();
 
-                    // Check if this is the first login
-                    const isFirstLogin = !localStorage.getItem("hasLoggedInBefore");
-                    
-                    // Save login info to localStorage
-                    localStorage.setItem("isLoggedIn", "true");
-                    localStorage.setItem("userRole", role);
-                    localStorage.setItem("hasLoggedInBefore", "true");
-                    
-                    // Use the user data from the response if available
-                    const userName = result.user?.name || email.split("@")[0];
-                    localStorage.setItem("userName", userName);
-
-                    setTimeout(() => {
-                        if (role === "Vendor") {
-                            window.location.href = "VendorDashboard.html";
-                        } else {
-                            window.location.href = "home.html";
-                        }
-                    }, 1500);
-                } else {
-                    errorMessage.textContent = result.error || 'Login failed';
-                }
-            } catch (err) {
-                console.error(err);
-                errorMessage.textContent = 'Server connection error. Please try again later.';
+            if (!response.ok) {
+                errorMessage.textContent =
+                    result.error || "Login failed";
+                return;
             }
-        });
-    </script>
+
+            localStorage.setItem("token", result.token);
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("userRole", result.user.role);
+            localStorage.setItem("userName", result.user.name);
+            localStorage.setItem("hasLoggedInBefore", "true");
+
+            if (result.user.role === "Vendor") {
+                window.location.href = "/VendorDashboard.html";
+            } else {
+                window.location.href = "/home.html";
+            }
+
+        } catch (error) {
+            errorMessage.textContent =
+                "Unable to connect to the server.";
+        } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
+        }
+    });
+</script>
+
 </body>
 
 </html>

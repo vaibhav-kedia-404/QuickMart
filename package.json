@@ -5,7 +5,8 @@
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
-    "dev": "nodemon backend/server.js"
+    "dev": "nodemon backend/server.js",
+    "test": "node --test tests/api.test.js"
   },
   "dependencies": {
     "express": "^4.18.2",
@@ -14,4 +15,4 @@
   "devDependencies": {
     "nodemon": "^3.0.1"
   }
-} 
+}

@@ -126,6 +126,7 @@
         </ul>
 
         <!-- Tab content -->
+        <div id="inventoryMessage" role="status" aria-live="polite"></div>
         <div class="tab-content" id="vendorTabsContent">
             <!-- Inventory Management Tab -->
             <div class="tab-pane fade show active" id="inventory" role="tabpanel" aria-labelledby="inventory-tab">
@@ -162,9 +163,7 @@
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h5>Inventory Items</h5>
                                 <div>
-                                    <button class="btn btn-danger me-2" id="resetInventoryBtn">
-                                        <i class="fas fa-trash-alt"></i> Reset Inventory
-                                    </button>
+                                    
                                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addItemModal">
                                         <i class="fas fa-plus"></i> Add New Item
                                     </button>
@@ -220,113 +219,7 @@
 
             <!-- Sales Analytics Tab -->
             <div class="tab-pane fade" id="sales" role="tabpanel" aria-labelledby="sales-tab">
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="card bg-primary text-white">
-                            <div class="card-body">
-                                <h5 class="card-title"><i class="fas fa-rupee-sign"></i> Total Revenue</h5>
-                                <p id="totalRevenue" class="card-text h2">₹ 12,450</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-success text-white">
-                            <div class="card-body">
-                                <h5 class="card-title"><i class="fas fa-shopping-cart"></i> Total Orders</h5>
-                                <p id="totalOrders" class="card-text h2">47</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-info text-white">
-                            <div class="card-body">
-                                <h5 class="card-title"><i class="fas fa-star"></i> Average Rating</h5>
-                                <p id="avgRating" class="card-text h2">4.7 / 5</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mt-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5>Sales Over Time</h5>
-                            </div>
-                            <div class="card-body">
-                                <canvas id="salesChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mt-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5>Recent Orders</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-hover" id="salesData">
-                                        <thead>
-                                            <tr>
-                                                <th>Order ID</th>
-                                                <th>Date</th>
-                                                <th>Customer</th>
-                                                <th>Items</th>
-                                                <th>Amount</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td><a href="#">ORD-1001</a></td>
-                                                <td>24-May-2023</td>
-                                                <td>Rahul Singh</td>
-                                                <td>3</td>
-                                                <td>₹ 530</td>
-                                                <td><span class="badge bg-success">Delivered</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><a href="#">ORD-1002</a></td>
-                                                <td>23-May-2023</td>
-                                                <td>Priya Sharma</td>
-                                                <td>5</td>
-                                                <td>₹ 1,275</td>
-                                                <td><span class="badge bg-success">Delivered</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><a href="#">ORD-1003</a></td>
-                                                <td>23-May-2023</td>
-                                                <td>Amit Kumar</td>
-                                                <td>2</td>
-                                                <td>₹ 300</td>
-                                                <td><span class="badge bg-primary">Shipped</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><a href="#">ORD-1004</a></td>
-                                                <td>22-May-2023</td>
-                                                <td>Shreya Verma</td>
-                                                <td>7</td>
-                                                <td>₹ 1,890</td>
-                                                <td><span class="badge bg-success">Delivered</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><a href="#">ORD-1005</a></td>
-                                                <td>22-May-2023</td>
-                                                <td>Vikas Patil</td>
-                                                <td>1</td>
-                                                <td>₹ 150</td>
-                                                <td><span class="badge bg-warning text-dark">Processing</span></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <div class="alert alert-info">Sales analytics unavailable: no database-backed sales records have been implemented.</div>
             </div>
         </div>
     </div>
@@ -417,334 +310,99 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // Check if user is logged in as vendor
-        document.addEventListener('DOMContentLoaded', function() {
-            const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-            const userRole = localStorage.getItem("userRole");
-            
-            if (!isLoggedIn || userRole !== "Vendor") {
-                // Redirect non-vendors back to home page
-                window.location.href = "home.html";
-                return;
-            }
-            
-            // Display vendor name in welcome message
-            const userName = localStorage.getItem("userName") || "Vendor";
-            document.getElementById('welcomeMessage').textContent = `Welcome back, ${userName}`;
-            
-            // Load saved inventory if available
-            const savedInventory = localStorage.getItem("vendorInventory");
-            if (savedInventory) {
-                inventory = JSON.parse(savedInventory);
-            }
-            
-            // Initialize vendor dashboard
-            updateDashboardStats();
-            renderInventoryTable();
-            renderCharts();
-            
-            // Setup event listeners
-            document.getElementById('saveItemBtn').addEventListener('click', addNewItem);
-            document.getElementById('updateQuantityBtn').addEventListener('click', updateItemQuantity);
-            document.getElementById('resetInventoryBtn').addEventListener('click', confirmResetInventory);
-        });
-        
-        // Sample inventory data
-        let inventory = [
-            { id: 1, name: "Milk", category: "Dairy, Bread & Eggs", price: 58, quantity: 25 },
-            { id: 2, name: "Bread", category: "Dairy, Bread & Eggs", price: 40, quantity: 8 },
-            { id: 3, name: "Orange Juice", category: "Cold Drink & Juices", price: 80, quantity: 15 },
-            { id: 4, name: "Apple", category: "Fruits & Vegetables", price: 20, quantity: 0 },
-            { id: 5, name: "Toothpaste", category: "Personal Care", price: 95, quantity: 5 },
-            { id: 6, name: "Detergent", category: "Cleaning Essentials", price: 200, quantity: 12 },
-            { id: 7, name: "Biscuits", category: "Bakery & Biscuit", price: 30, quantity: 18 },
-            { id: 8, name: "Chocolate", category: "Snack & Munchies", price: 50, quantity: 0 }
-        ];
-
-        // Sales data for chart
-        const salesData = {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-            datasets: [{
-                label: 'Revenue (₹)',
-                data: [1200, 1900, 2100, 2400, 2000, 3200],
-                backgroundColor: 'rgba(46, 158, 68, 0.2)',
-                borderColor: 'rgba(46, 158, 68, 1)',
-                borderWidth: 2,
-                tension: 0.4
-            }]
+const el = id => document.getElementById(id);
+let inventory = [], charts = [];
+const token = localStorage.getItem('token');
+function signOut() {
+    ['token','isLoggedIn','userRole','userName','hasLoggedInBefore'].forEach(k => localStorage.removeItem(k));
+    location.href = '/LoginPage.html';
+}
+async function api(suffix = '', method = 'GET', body) {
+    const response = await fetch('/api/products' + suffix, {
+        method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        ...(body === undefined ? {} : {body: JSON.stringify(body)})
+    });
+    if (response.status === 401 || response.status === 403) { signOut(); throw new Error('Please log in as a vendor.'); }
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Request failed');
+    return data;
+}
+function notify(message, error = false) {
+    const box = el('inventoryMessage');
+    box.className = 'alert ' + (error ? 'alert-danger' : 'alert-success');
+    box.textContent = message;
+}
+function render() {
+    el('totalItems').textContent = inventory.length;
+    el('outOfStock').textContent = inventory.filter(i => i.quantity === 0).length;
+    el('lowStock').textContent = inventory.filter(i => i.quantity > 0 && i.quantity < 10).length;
+    const table = el('inventoryTableBody');
+    table.replaceChildren();
+    for (const item of inventory) {
+        const row = table.insertRow();
+        const status = item.quantity === 0 ? 'Out of Stock' : item.quantity < 10 ? 'Low Stock' : 'In Stock';
+        for (const value of [item._id, item.name, item.category, '₹ ' + Number(item.price).toFixed(2), item.quantity, status]) {
+            row.insertCell().textContent = value;
+        }
+        const actions = row.insertCell();
+        const edit = document.createElement('button');
+        edit.className = 'btn btn-sm btn-warning me-2'; edit.textContent = 'Edit Stock';
+        edit.onclick = () => {
+            el('editItemId').value = item._id;
+            el('itemName').value = item.name;
+            el('currentQuantity').value = item.quantity;
+            el('newQuantity').value = item.quantity;
+            bootstrap.Modal.getOrCreateInstance(el('editQuantityModal')).show();
         };
-
-        // Update dashboard statistics
-        function updateDashboardStats() {
-            document.getElementById("totalItems").textContent = inventory.length;
-            document.getElementById("outOfStock").textContent = inventory.filter(i => i.quantity === 0).length;
-            document.getElementById("lowStock").textContent = inventory.filter(i => i.quantity > 0 && i.quantity < 10).length;
-        }
-
-        // Render inventory table
-        function renderInventoryTable() {
-            const tableBody = document.getElementById('inventoryTableBody');
-            tableBody.innerHTML = '';
-            
-            inventory.forEach(item => {
-                const row = document.createElement('tr');
-                
-                // Determine status for visual indicator
-                let statusClass = 'status-good';
-                if (item.quantity === 0) {
-                    statusClass = 'status-danger';
-                } else if (item.quantity < 10) {
-                    statusClass = 'status-warning';
-                }
-                
-                row.innerHTML = `
-                    <td>${item.id}</td>
-                    <td>${item.name}</td>
-                    <td>${item.category}</td>
-                    <td>₹ ${item.price}</td>
-                    <td>${item.quantity}</td>
-                    <td>
-                        <span class="status-indicator ${statusClass}"></span>
-                        ${item.quantity === 0 ? 'Out of Stock' : (item.quantity < 10 ? 'Low Stock' : 'In Stock')}
-                    </td>
-                    <td>
-                        <button class="btn btn-sm btn-warning edit-stock" data-id="${item.id}">
-                            <i class="fas fa-edit"></i> Edit Stock
-                        </button>
-                    </td>
-                `;
-                
-                tableBody.appendChild(row);
+        const remove = document.createElement('button');
+        remove.className = 'btn btn-sm btn-danger'; remove.textContent = 'Delete';
+        remove.onclick = () => {
+            if (confirm('Delete ' + item.name + '?')) perform(remove, async () => {
+                await api('/' + encodeURIComponent(item._id), 'DELETE');
+                await refresh(); notify('Product deleted successfully.');
             });
-            
-            // Add event listeners to edit buttons
-            document.querySelectorAll('.edit-stock').forEach(button => {
-                button.addEventListener('click', function() {
-                    const itemId = this.getAttribute('data-id');
-                    openEditStockModal(parseInt(itemId));
-                });
-            });
-        }
-
-        // Render charts
-        function renderCharts() {
-            // Calculate category data
-            const categoryData = {};
-            inventory.forEach(item => {
-                categoryData[item.category] = (categoryData[item.category] || 0) + 1;
-            });
-
-            // Category chart
-            const ctxCategory = document.getElementById('categoryChart').getContext('2d');
-            new Chart(ctxCategory, {
-                type: 'pie',
-                data: {
-                    labels: Object.keys(categoryData),
-                    datasets: [{
-                        label: 'Item Categories',
-                        data: Object.values(categoryData),
-                        backgroundColor: ['#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#2E9E44', '#FFA07A']
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Inventory by Category'
-                        }
-                    }
-                }
-            });
-
-            // Stock level chart
-            const ctxStock = document.getElementById('stockLevelChart').getContext('2d');
-            new Chart(ctxStock, {
-                type: 'bar',
-                data: {
-                    labels: inventory.map(i => i.name),
-                    datasets: [{
-                        label: 'Stock Level',
-                        data: inventory.map(i => i.quantity),
-                        backgroundColor: inventory.map(i => {
-                            return i.quantity === 0 ? '#dc3545' : (i.quantity < 10 ? '#ffc107' : '#2E9E44');
-                        })
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Stock Levels of Products'
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
-                }
-            });
-            
-            // Sales chart
-            const ctxSales = document.getElementById('salesChart').getContext('2d');
-            new Chart(ctxSales, {
-                type: 'line',
-                data: salesData,
-                options: {
-                    responsive: true,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Monthly Revenue'
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return '₹ ' + value;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Open edit stock modal
-        function openEditStockModal(itemId) {
-            const item = inventory.find(i => i.id === itemId);
-            if (item) {
-                document.getElementById('editItemId').value = item.id;
-                document.getElementById('itemName').value = item.name;
-                document.getElementById('currentQuantity').value = item.quantity;
-                document.getElementById('newQuantity').value = item.quantity;
-                
-                const modal = new bootstrap.Modal(document.getElementById('editQuantityModal'));
-                modal.show();
-            }
-        }
-
-        // Update item quantity
-        function updateItemQuantity() {
-            const itemId = parseInt(document.getElementById('editItemId').value);
-            const newQuantity = parseInt(document.getElementById('newQuantity').value);
-            
-            const itemIndex = inventory.findIndex(i => i.id === itemId);
-            if (itemIndex !== -1 && !isNaN(newQuantity) && newQuantity >= 0) {
-                inventory[itemIndex].quantity = newQuantity;
-                
-                // Save to localStorage
-                localStorage.setItem("vendorInventory", JSON.stringify(inventory));
-                
-                // Update UI
-                updateDashboardStats();
-                renderInventoryTable();
-                renderCharts();
-                
-                // Close modal
-                const modal = bootstrap.Modal.getInstance(document.getElementById('editQuantityModal'));
-                modal.hide();
-                
-                // Show success notification
-                showNotification('Stock updated successfully!');
-            }
-        }
-
-        // Add new item
-        function addNewItem() {
-            const name = document.getElementById('productName').value;
-            const category = document.getElementById('category').value;
-            const price = parseFloat(document.getElementById('price').value);
-            const quantity = parseInt(document.getElementById('quantity').value);
-            const description = document.getElementById('description').value;
-            
-            if (!name || !category || isNaN(price) || isNaN(quantity)) {
-                alert('Please fill all required fields correctly');
-                return;
-            }
-            
-            // Create new item with incrementing ID
-            const newItemId = Math.max(...inventory.map(i => i.id), 0) + 1;
-            const newItem = {
-                id: newItemId,
-                name: name,
-                category: category,
-                price: price,
-                quantity: quantity,
-                description: description
-            };
-            
-            // Add to inventory
-            inventory.push(newItem);
-            
-            // Save to localStorage
-            localStorage.setItem("vendorInventory", JSON.stringify(inventory));
-            
-            // Update UI
-            updateDashboardStats();
-            renderInventoryTable();
-            renderCharts();
-            
-            // Reset form and close modal
-            document.getElementById('addItemForm').reset();
-            const modal = bootstrap.Modal.getInstance(document.getElementById('addItemModal'));
-            modal.hide();
-            
-            // Show success notification
-            showNotification('New item added successfully!');
-        }
-
-        // Show notification
-        function showNotification(message) {
-            const notification = document.createElement('div');
-            notification.style.position = 'fixed';
-            notification.style.top = '20px';
-            notification.style.right = '20px';
-            notification.style.backgroundColor = '#4CAF50';
-            notification.style.color = 'white';
-            notification.style.padding = '16px';
-            notification.style.borderRadius = '4px';
-            notification.style.zIndex = '1000';
-            notification.textContent = message;
-            document.body.appendChild(notification);
-            
-            setTimeout(() => {
-                notification.remove();
-            }, 3000);
-        }
-        
-        // Confirm reset inventory
-        function confirmResetInventory() {
-            if (confirm('Are you sure you want to reset your inventory? This will reset all items to their default state.')) {
-                // Reset to default inventory
-                inventory = [
-                    { id: 1, name: "Milk", category: "Dairy, Bread & Eggs", price: 58, quantity: 25 },
-                    { id: 2, name: "Bread", category: "Dairy, Bread & Eggs", price: 40, quantity: 8 },
-                    { id: 3, name: "Orange Juice", category: "Cold Drink & Juices", price: 80, quantity: 15 },
-                    { id: 4, name: "Apple", category: "Fruits & Vegetables", price: 20, quantity: 0 },
-                    { id: 5, name: "Toothpaste", category: "Personal Care", price: 95, quantity: 5 },
-                    { id: 6, name: "Detergent", category: "Cleaning Essentials", price: 200, quantity: 12 },
-                    { id: 7, name: "Biscuits", category: "Bakery & Biscuit", price: 30, quantity: 18 },
-                    { id: 8, name: "Chocolate", category: "Snack & Munchies", price: 50, quantity: 0 }
-                ];
-                
-                // Save to localStorage
-                localStorage.setItem("vendorInventory", JSON.stringify(inventory));
-                
-                // Update UI
-                updateDashboardStats();
-                renderInventoryTable();
-                renderCharts();
-                
-                // Show success notification
-                showNotification('Inventory has been reset to default values');
-            }
-        }
-    </script>
+        };
+        actions.append(edit, remove);
+    }
+    if (!inventory.length) { const cell = table.insertRow().insertCell(); cell.colSpan = 7; cell.textContent = 'No products yet. Add a new item.'; }
+    charts.forEach(chart => chart.destroy()); charts = [];
+    if (typeof Chart === 'undefined') return;
+    const categories = new Map();
+    inventory.forEach(i => categories.set(i.category, (categories.get(i.category) || 0) + 1));
+    charts.push(new Chart(el('categoryChart'), {type:'pie', data:{labels:[...categories.keys()],datasets:[{data:[...categories.values()],backgroundColor:['#36A2EB','#FF6384','#FFCE56','#4BC0C0','#9966FF','#FF9F40','#2E9E44']}]}}));
+    charts.push(new Chart(el('stockLevelChart'), {type:'bar',data:{labels:inventory.map(i=>i.name),datasets:[{label:'Stock quantity',data:inventory.map(i=>i.quantity),backgroundColor:inventory.map(i=>i.quantity===0?'#dc3545':i.quantity<10?'#ffc107':'#2E9E44')}]},options:{scales:{y:{beginAtZero:true}}}}));
+}
+async function refresh() { inventory = await api(); render(); }
+async function perform(button, action) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try { await action(); } catch (error) { notify(error.message, true); alert(error.message); }
+    finally { button.disabled = false; }
+}
+document.addEventListener('DOMContentLoaded', async () => {
+    if (!token || localStorage.getItem('userRole') !== 'Vendor') { signOut(); return; }
+    el('welcomeMessage').textContent = 'Welcome back, ' + (localStorage.getItem('userName') || 'Vendor');
+    el('addItemForm').addEventListener('submit', e => { e.preventDefault(); el('saveItemBtn').click(); });
+    el('editQuantityForm').addEventListener('submit', e => { e.preventDefault(); el('updateQuantityBtn').click(); });
+    el('saveItemBtn').onclick = () => perform(el('saveItemBtn'), async () => {
+        if (!el('addItemForm').reportValidity()) return;
+        const body = {name:el('productName').value.trim(),category:el('category').value,price:el('price').valueAsNumber,quantity:el('quantity').valueAsNumber,description:el('description').value.trim()};
+        if (!body.name || !Number.isFinite(body.price) || body.price < 0 || !Number.isInteger(body.quantity) || body.quantity < 0) throw new Error('Enter a valid product name, price and whole-number quantity.');
+        await api('', 'POST', body);
+        el('addItemForm').reset(); bootstrap.Modal.getOrCreateInstance(el('addItemModal')).hide();
+        await refresh(); notify('Product added successfully.');
+    });
+    el('updateQuantityBtn').onclick = () => perform(el('updateQuantityBtn'), async () => {
+        if (!el('editQuantityForm').reportValidity()) return;
+        const quantity = el('newQuantity').valueAsNumber;
+        if (!Number.isInteger(quantity) || quantity < 0) throw new Error('Enter a non-negative whole number.');
+        await api('/' + encodeURIComponent(el('editItemId').value), 'PUT', {quantity});
+        bootstrap.Modal.getOrCreateInstance(el('editQuantityModal')).hide();
+        await refresh(); notify('Stock updated successfully.');
+    });
+    try { await refresh(); } catch (error) { notify(error.message, true); }
+});
+</script>
 </body>
 
 </html>
