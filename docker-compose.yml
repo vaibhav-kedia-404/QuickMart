@@ -1,0 +1,58 @@
+
+services:
+
+  quickmart:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: quickmart:1.0
+    container_name: quickmart-app
+
+    ports:
+      - "127.0.0.1:5003:5003"
+
+    environment:
+      NODE_ENV: production
+      PORT: "5003"
+      MONGODB_URI: "mongodb://quickmart_admin:${MONGO_PASSWORD:?Set MONGO_PASSWORD}@mongodb:27017/quickmart?authSource=admin"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET}"
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - quickmart-network
+
+  mongodb:
+    image: mongo:7.0
+    container_name: quickmart-compose-db
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: quickmart_admin
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_PASSWORD:?Set MONGO_PASSWORD}"
+
+    volumes:
+      - mongodb-data:/data/db
+
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1})"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+    restart: unless-stopped
+
+    networks:
+      - quickmart-network
+
+volumes:
+  mongodb-data:
+
+networks:
+  quickmart-network:
+    driver: bridge
