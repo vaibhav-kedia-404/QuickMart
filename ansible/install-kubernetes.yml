@@ -1,0 +1,65 @@
+
+---
+- name: Automate Kubernetes installation
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Check Minikube installation
+      ansible.builtin.command: minikube.exe version
+      register: minikube_check
+      failed_when: false
+      changed_when: false
+
+    - name: Install Minikube if missing
+      ansible.builtin.command:
+        argv:
+          - winget.exe
+          - install
+          - --id
+          - Kubernetes.minikube
+          - --exact
+          - --accept-package-agreements
+          - --accept-source-agreements
+      when: minikube_check.rc != 0
+
+    - name: Check kubectl installation
+      ansible.builtin.command: kubectl.exe version --client
+      register: kubectl_check
+      failed_when: false
+      changed_when: false
+
+    - name: Install kubectl if missing
+      ansible.builtin.command:
+        argv:
+          - winget.exe
+          - install
+          - --id
+          - Kubernetes.kubectl
+          - --exact
+          - --accept-package-agreements
+          - --accept-source-agreements
+      when: kubectl_check.rc != 0
+
+    - name: Check Kubernetes cluster
+      ansible.builtin.command: kubectl.exe get nodes
+      register: cluster_check
+      failed_when: false
+      changed_when: false
+
+    - name: Start Minikube cluster if unavailable
+      ansible.builtin.command: >
+        minikube.exe start
+        --driver=docker
+        --cpus=2
+        --memory=3072
+      when: cluster_check.rc != 0
+
+    - name: Verify Kubernetes nodes
+      ansible.builtin.command: kubectl.exe get nodes
+      register: nodes
+      changed_when: false
+
+    - name: Display Kubernetes nodes
+      ansible.builtin.debug:
+        msg: "{{ nodes.stdout_lines }}"

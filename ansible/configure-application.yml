@@ -1,0 +1,59 @@
+
+---
+- name: Manage QuickMart configuration
+  hosts: local
+  gather_facts: false
+
+  vars:
+    app_environment: production
+    app_port: "5003"
+
+  tasks:
+    - name: Generate desired ConfigMap
+      ansible.builtin.command:
+        argv:
+          - kubectl.exe
+          - create
+          - configmap
+          - quickmart-config
+          - "--from-literal=NODE_ENV={{ app_environment }}"
+          - "--from-literal=PORT={{ app_port }}"
+          - --dry-run=client
+          - -o
+          - yaml
+      register: config_manifest
+      changed_when: false
+
+    - name: Apply application configuration
+      ansible.builtin.command:
+        argv:
+          - kubectl.exe
+          - apply
+          - -f
+          - "-"
+        stdin: "{{ config_manifest.stdout }}"
+      register: config_result
+      changed_when: >
+        'created' in config_result.stdout or
+        'configured' in config_result.stdout
+
+    - name: Restart application when configuration changes
+      ansible.builtin.command: >
+        kubectl.exe rollout restart deployment/quickmart
+      when: config_result.changed
+
+    - name: Wait for application readiness
+      ansible.builtin.command: >
+        kubectl.exe rollout status
+        deployment/quickmart --timeout=300s
+      changed_when: false
+
+    - name: Retrieve application configuration
+      ansible.builtin.command: >
+        kubectl.exe describe configmap quickmart-config
+      register: configuration
+      changed_when: false
+
+    - name: Display application configuration
+      ansible.builtin.debug:
+        msg: "{{ configuration.stdout_lines }}"

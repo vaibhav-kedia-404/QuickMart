@@ -1,0 +1,33 @@
+
+---
+- name: Automate Docker installation
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Check existing Docker installation
+      ansible.builtin.command: docker.exe --version
+      register: docker_check
+      failed_when: false
+      changed_when: false
+
+    - name: Install Docker Desktop if missing
+      ansible.builtin.command:
+        argv:
+          - winget.exe
+          - install
+          - --id
+          - Docker.DockerDesktop
+          - --exact
+          - --accept-package-agreements
+          - --accept-source-agreements
+      when: docker_check.rc != 0
+
+    - name: Verify Docker installation
+      ansible.builtin.command: docker.exe --version
+      register: docker_version
+      changed_when: false
+
+    - name: Display Docker version
+      ansible.builtin.debug:
+        msg: "{{ docker_version.stdout }}"

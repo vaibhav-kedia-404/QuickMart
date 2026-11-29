@@ -1,0 +1,45 @@
+
+---
+- name: Automate QuickMart deployment
+  hosts: local
+  gather_facts: false
+
+  vars:
+    project_path: /mnt/c/DevOps-Capstone/QuickMart-DevOps
+
+  tasks:
+    - name: Load QuickMart Docker image
+      ansible.builtin.command: >
+        minikube.exe image load quickmart:1.0
+
+    - name: Apply Kubernetes configuration
+      ansible.builtin.command: >
+        kubectl.exe apply
+        -f kubernetes/deployment.yaml
+      args:
+        chdir: "{{ project_path }}"
+      register: deployment_result
+      changed_when: >
+        'created' in deployment_result.stdout or
+        'configured' in deployment_result.stdout
+
+    - name: Wait for MongoDB deployment
+      ansible.builtin.command: >
+        kubectl.exe rollout status
+        deployment/mongodb --timeout=300s
+      changed_when: false
+
+    - name: Wait for QuickMart deployment
+      ansible.builtin.command: >
+        kubectl.exe rollout status
+        deployment/quickmart --timeout=300s
+      changed_when: false
+
+    - name: Retrieve running pods
+      ansible.builtin.command: kubectl.exe get pods
+      register: pods
+      changed_when: false
+
+    - name: Display deployed application
+      ansible.builtin.debug:
+        msg: "{{ pods.stdout_lines }}"
