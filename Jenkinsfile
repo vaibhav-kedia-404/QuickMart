@@ -8,10 +8,9 @@ pipeline {
         buildDiscarder(logRotator(numToKeepStr: '5'))
         timestamps()
     }
-
     triggers {
-        pollSCM('* * * * *')
-    }
+    githubPush()
+}
 
     stages {
         stage('Checkout') {
