@@ -4,6 +4,54 @@ const mongoose = require("mongoose");
 const path = require("path");
 
 const app = express();
+
+const prometheus = require("prom-client");
+
+prometheus.collectDefaultMetrics();
+
+const httpRequests = new prometheus.Counter({
+    name: "quickmart_http_requests_total",
+    help: "Total HTTP requests processed by QuickMart",
+    labelNames: ["method", "status_code"]
+});
+
+const httpDuration = new prometheus.Histogram({
+    name: "quickmart_http_request_duration_seconds",
+    help: "QuickMart HTTP request duration in seconds",
+    labelNames: ["method"],
+    buckets: [0.005, 0.01, 0.05, 0.1, 0.5, 1, 5]
+});
+
+app.use((req, res, next) => {
+    if (req.path === "/metrics" || req.path === "/health") {
+        return next();
+    }
+
+    const end = httpDuration.startTimer({
+        method: req.method
+    });
+
+    res.on("finish", () => {
+        httpRequests.inc({
+            method: req.method,
+            status_code: String(res.statusCode)
+        });
+
+        end();
+    });
+
+    next();
+});
+
+app.get("/metrics", async (req, res) => {
+    try {
+        res.set("Content-Type", prometheus.register.contentType);
+        res.end(await prometheus.register.metrics());
+    } catch (error) {
+        res.status(500).end("Metrics collection failed");
+    }
+});
+
 const PORT = process.env.PORT || 5003;
 
 // Validate environment configuration
