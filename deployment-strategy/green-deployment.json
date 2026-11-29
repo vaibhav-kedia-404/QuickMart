@@ -1,0 +1,129 @@
+﻿{
+    "apiVersion":  "apps/v1",
+    "kind":  "Deployment",
+    "metadata":  {
+                     "namespace":  "default",
+                     "name":  "quickmart-green"
+                 },
+    "spec":  {
+                 "progressDeadlineSeconds":  600,
+                 "replicas":  1,
+                 "revisionHistoryLimit":  3,
+                 "selector":  {
+                                  "matchLabels":  {
+                                                      "app":  "quickmart-green"
+                                                  }
+                              },
+                 "strategy":  {
+                                  "rollingUpdate":  {
+                                                        "maxSurge":  1,
+                                                        "maxUnavailable":  0
+                                                    },
+                                  "type":  "RollingUpdate"
+                              },
+                 "template":  {
+                                  "metadata":  {
+                                                   "annotations":  {
+                                                                       "kubectl.kubernetes.io/restartedAt":  "2026-11-29T16:49:52+05:30"
+                                                                   },
+                                                   "labels":  {
+                                                                  "app":  "quickmart-green"
+                                                              }
+                                               },
+                                  "spec":  {
+                                               "containers":  [
+                                                                  {
+                                                                      "env":  [
+                                                                                  {
+                                                                                      "name":  "MONGODB_URI",
+                                                                                      "valueFrom":  {
+                                                                                                        "secretKeyRef":  {
+                                                                                                                             "key":  "MONGODB_URI",
+                                                                                                                             "name":  "quickmart-secret"
+                                                                                                                         }
+                                                                                                    }
+                                                                                  },
+                                                                                  {
+                                                                                      "name":  "JWT_SECRET",
+                                                                                      "valueFrom":  {
+                                                                                                        "secretKeyRef":  {
+                                                                                                                             "key":  "JWT_SECRET",
+                                                                                                                             "name":  "quickmart-secret"
+                                                                                                                         }
+                                                                                                    }
+                                                                                  }
+                                                                              ],
+                                                                      "envFrom":  [
+                                                                                      {
+                                                                                          "configMapRef":  {
+                                                                                                               "name":  "quickmart-config"
+                                                                                                           }
+                                                                                      }
+                                                                                  ],
+                                                                      "image":  "quickmart:5.0",
+                                                                      "imagePullPolicy":  "Never",
+                                                                      "livenessProbe":  {
+                                                                                            "failureThreshold":  5,
+                                                                                            "httpGet":  {
+                                                                                                            "path":  "/health",
+                                                                                                            "port":  5003,
+                                                                                                            "scheme":  "HTTP"
+                                                                                                        },
+                                                                                            "periodSeconds":  15,
+                                                                                            "successThreshold":  1,
+                                                                                            "timeoutSeconds":  5
+                                                                                        },
+                                                                      "name":  "quickmart",
+                                                                      "ports":  [
+                                                                                    {
+                                                                                        "containerPort":  5003,
+                                                                                        "protocol":  "TCP"
+                                                                                    }
+                                                                                ],
+                                                                      "readinessProbe":  {
+                                                                                             "failureThreshold":  5,
+                                                                                             "httpGet":  {
+                                                                                                             "path":  "/health",
+                                                                                                             "port":  5003,
+                                                                                                             "scheme":  "HTTP"
+                                                                                                         },
+                                                                                             "periodSeconds":  10,
+                                                                                             "successThreshold":  1,
+                                                                                             "timeoutSeconds":  5
+                                                                                         },
+                                                                      "resources":  {
+                                                                                        "limits":  {
+                                                                                                       "cpu":  "300m",
+                                                                                                       "memory":  "256Mi"
+                                                                                                   },
+                                                                                        "requests":  {
+                                                                                                         "cpu":  "100m",
+                                                                                                         "memory":  "128Mi"
+                                                                                                     }
+                                                                                    },
+                                                                      "startupProbe":  {
+                                                                                           "failureThreshold":  30,
+                                                                                           "httpGet":  {
+                                                                                                           "path":  "/health",
+                                                                                                           "port":  5003,
+                                                                                                           "scheme":  "HTTP"
+                                                                                                       },
+                                                                                           "periodSeconds":  10,
+                                                                                           "successThreshold":  1,
+                                                                                           "timeoutSeconds":  5
+                                                                                       },
+                                                                      "terminationMessagePath":  "/dev/termination-log",
+                                                                      "terminationMessagePolicy":  "File"
+                                                                  }
+                                                              ],
+                                               "dnsPolicy":  "ClusterFirst",
+                                               "restartPolicy":  "Always",
+                                               "schedulerName":  "default-scheduler",
+                                               "securityContext":  {
+
+                                                                   },
+                                               "terminationGracePeriodSeconds":  30
+                                           }
+                              }
+             }
+}
