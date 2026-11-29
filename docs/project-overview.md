@@ -24,3 +24,5 @@ Design and implement an end-to-end automated DevOps pipeline for QuickMart.
 
 Application deployment will use Docker for containerization and Kubernetes for container orchestration.
 
+
+Jenkins continuous integration pipeline configured.
