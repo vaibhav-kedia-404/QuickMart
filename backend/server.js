@@ -32,6 +32,15 @@ app.use((req, res, next) => {
     });
 
     res.on("finish", () => {
+        console.log(JSON.stringify({
+    timestamp: new Date().toISOString(),
+    application: "QuickMart",
+    level: res.statusCode >= 500 ? "ERROR" :
+           res.statusCode >= 400 ? "WARN" : "INFO",
+    method: req.method,
+    path: req.path,
+    status: res.statusCode
+}));
         httpRequests.inc({
             method: req.method,
             status_code: String(res.statusCode)

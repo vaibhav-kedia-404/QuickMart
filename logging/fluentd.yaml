@@ -1,0 +1,188 @@
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: logging
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fluentd
+  namespace: logging
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: quickmart-event-reader
+rules:
+  - apiGroups: [""]
+    resources:
+      - events
+    verbs:
+      - get
+      - list
+      - watch
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: quickmart-event-reader
+subjects:
+  - kind: ServiceAccount
+    name: fluentd
+    namespace: logging
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: quickmart-event-reader
+
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluentd
+  namespace: logging
+spec:
+  selector:
+    matchLabels:
+      app: fluentd
+
+  template:
+    metadata:
+      labels:
+        app: fluentd
+
+    spec:
+      serviceAccountName: fluentd
+
+      tolerations:
+        - operator: Exists
+
+      containers:
+        - name: fluentd
+          image: fluent/fluentd:v1.18-debian-1
+
+          env:
+            - name: FLUENTD_CONF
+              value: fluent.conf
+
+          securityContext:
+            runAsUser: 0
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+
+          volumeMounts:
+            - name: host-logs
+              mountPath: /var/log
+              readOnly: true
+
+            - name: docker-logs
+              mountPath: /var/lib/docker/containers
+              readOnly: true
+
+            - name: fluentd-config
+              mountPath: /fluentd/etc
+              readOnly: true
+
+            - name: fluentd-state
+              mountPath: /fluentd/state
+
+            - name: event-storage
+              mountPath: /events
+
+        - name: kubernetes-events
+          image: quickmart:4.0
+          imagePullPolicy: Never
+
+          command:
+            - node
+            - -e
+
+          args:
+            - |
+              const https = require('https');
+              const fs = require('fs');
+
+              const dir =
+                '/var/run/secrets/kubernetes.io/serviceaccount/';
+
+              function watchEvents() {
+                const request = https.get({
+                  hostname: 'kubernetes.default.svc',
+                  path: '/api/v1/events?watch=true&timeoutSeconds=300',
+                  headers: {
+                    Authorization: 'Bearer ' +
+                      fs.readFileSync(dir + 'token', 'utf8')
+                  },
+                  ca: fs.readFileSync(dir + 'ca.crt')
+                }, response => {
+                  if (response.statusCode !== 200) {
+                    console.error('Event API status:', response.statusCode);
+                    response.resume();
+                    response.on('end', () => setTimeout(watchEvents, 5000));
+                    return;
+                  }
+
+                  response.on('data', chunk => {
+                    fs.appendFileSync(
+                      '/events/kubernetes-events.log', chunk
+                    );
+                  });
+
+                  response.on('end', () => {
+                    setTimeout(watchEvents, 1000);
+                  });
+                });
+
+                request.on('error', error => {
+                  console.error(error.message);
+                  setTimeout(watchEvents, 5000);
+                });
+              }
+
+              watchEvents();
+
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+
+          volumeMounts:
+            - name: event-storage
+              mountPath: /events
+
+      securityContext:
+        fsGroup: 1000
+
+      volumes:
+        - name: host-logs
+          hostPath:
+            path: /var/log
+
+        - name: docker-logs
+          hostPath:
+            path: /var/lib/docker/containers
+            type: DirectoryOrCreate
+
+        - name: fluentd-config
+          configMap:
+            name: fluentd-config
+
+        - name: fluentd-state
+          emptyDir: {}
+
+        - name: event-storage
+          emptyDir:
+            sizeLimit: 50Mi

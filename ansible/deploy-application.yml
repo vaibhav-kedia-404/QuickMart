@@ -10,7 +10,7 @@
   tasks:
     - name: Load QuickMart Docker image
       ansible.builtin.command: >
-        minikube.exe image load quickmart:1.0
+        minikube.exe image load quickmart:4.0
 
     - name: Apply Kubernetes configuration
       ansible.builtin.command: >

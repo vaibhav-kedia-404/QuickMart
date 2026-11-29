@@ -120,7 +120,7 @@ spec:
     spec:
       containers:
         - name: quickmart
-          image: quickmart:3.0
+          image: quickmart:4.0
           imagePullPolicy: Never
 
           ports:
