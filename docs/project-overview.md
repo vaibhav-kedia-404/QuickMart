@@ -26,3 +26,5 @@ Application deployment will use Docker for containerization and Kubernetes for c
 
 
 Jenkins continuous integration pipeline configured.
+
+GitHub webhook integration configured.
